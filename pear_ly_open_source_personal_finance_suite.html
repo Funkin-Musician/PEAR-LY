@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEAR:LY — Open-Source Personal Finance Suite</title>
+  <meta name="description" content="PEAR:LY is an open-source, local-first personal finance and money-management app ecosystem. Download PEAR:LY Tracking (Active Beta) for Android and PC on GitHub Releases." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            pearly: {
+              dark: '#0E3B2C',
+              mid: '#154D3A',
+              light: '#FAFBF8',
+              border: '#E4ECE7',
+              yellow: '#F7E9A0',
+              yellowSoft: '#FCF4C7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Signature Pearl Loader Overlay */
+    #pearl-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #pearl-loader.hidden-loader {
+      opacity: 0;
+      transform: translateY(-14px);
+      pointer-events: none;
+    }
+
+    /* Liquid Wave Animations inside the Pearl SVG */
+    @keyframes waveMoveBack {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-160px); }
+    }
+
+    @keyframes waveMoveFront {
+      0% { transform: translateX(-160px); }
+      100% { transform: translateX(0); }
+    }
+
+    .wave-back {
+      animation: waveMoveBack 2.4s linear infinite;
+    }
+
+    .wave-front {
+      animation: waveMoveFront 1.9s linear infinite;
+    }
+
+    /* Modal Transitions */
+    .modal-backdrop {
+      transition: opacity 0.22s ease;
+    }
+    .modal-panel {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    /* Micro Pearl Pulse for On-Demand Preview Transition */
+    @keyframes pearlPulse {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      50% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(0.92); opacity: 0.7; }
+    }
+    .pearl-pulse {
+      animation: pearlPulse 0.9s ease-in-out infinite;
+    }
+
+    /* Toast Notification */
+    #toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 selection:bg-pearly-yellow selection:text-pearly-dark overflow-x-hidden">
+
+  <!-- =========================================================
+       SIGNATURE PEARL LIQUID LOADING SCREEN
+  ========================================================== -->
+  <div id="pearl-loader" aria-label="Loading PEAR:LY">
+    <div class="relative flex flex-col items-center">
+      <div class="relative w-28 h-28 sm:w-32 sm:h-32">
+        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-sm" role="img" aria-label="PEAR:LY Liquid Pearl Emblem">
+          <defs>
+            <clipPath id="pearl-clip">
+              <circle cx="60" cy="60" r="52" />
+            </clipPath>
+            <linearGradient id="pearl-shimmer" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+              <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.05" />
+              <stop offset="100%" stop-color="#0E3B2C" stop-opacity="0.08" />
+            </linearGradient>
+          </defs>
+
+          <circle cx="60" cy="60" r="54" fill="#FAFBF8" stroke="#E4ECE7" stroke-width="1.5" />
+
+          <g clip-path="url(#pearl-clip)">
+            <g id="pearl-liquid-level" transform="translate(0, 116)">
+              <g class="wave-back">
+                <path d="M 0 6 Q 40 -4 80 6 T 160 6 T 240 6 T 320 6 L 320 140 L 0 140 Z" fill="#F7E9A0" opacity="0.9" />
+              </g>
+              <g class="wave-front">
+                <path d="M 0 10 Q 40 20 80 10 T 160 10 T 240 10 T 320 10 L 320 140 L 0 140 Z" fill="#0E3B2C" />
+              </g>
+            </g>
+            <circle cx="60" cy="60" r="52" fill="url(#pearl-shimmer)" />
+            <ellipse cx="42" cy="36" rx="11" ry="6" transform="rotate(-32 42 36)" fill="#FFFFFF" opacity="0.5" />
+          </g>
+
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#0E3B2C" stroke-opacity="0.14" stroke-width="1.2" />
+        </svg>
+      </div>
+
+      <div class="mt-6 text-center">
+        <div class="text-xl font-extrabold tracking-tight text-pearly-dark">
+          PEAR<span class="text-pearly-dark bg-pearly-yellow px-1 mx-0.5 rounded">:</span>LY
+        </div>
+        <div class="mt-2 flex items-center justify-center gap-2 font-mono text-xs text-slate-500">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-pearly-dark"></span>
+          <span>INITIALIZING SUITE</span>
+          <span id="pearl-progress-text" class="text-pearly-dark font-semibold w-9 text-right">0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       1. STICKY TOP NAVIGATION BAR
+  ========================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-pearly-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+          <span class="w-8 h-8 rounded-full bg-pearly-dark flex items-center justify-center shadow-sm transition-transform group-hover:scale-105">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" fill="#FAFBF8" />
+              <path d="M5 13.5C7.5 11.8 10 14.5 12.5 13C15 11.5 17 13.5 19 12.5V18C19 19.1 15.8 20 12 20C8.2 20 5 19.1 5 18V13.5Z" fill="#0E3B2C" />
+              <circle cx="9.2" cy="8.8" r="1.5" fill="#F7E9A0" />
+            </svg>
+          </span>
+          <span class="font-extrabold text-lg tracking-tight text-pearly-dark">
+            PEAR<span class="inline-block px-0.5 mx-0.5 rounded bg-pearly-yellow text-pearly-dark">:</span>LY
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+          <a href="#active-beta" class="hover:text-pearly-dark transition-colors">Active Beta</a>
+          <a href="#ecosystem" class="hover:text-pearly-dark transition-colors">Suite (11 Apps)</a>
+          <a href="#open-source" class="hover:text-pearly-dark transition-colors">Open Source</a>
+          <a href="#self-host" class="hover:text-pearly-dark transition-colors">Self-Host</a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-3">
+          <a href="https://github.com/Funkin-Musician/Pearly-Tracking" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-pearly-dark bg-white border border-pearly-border rounded-full hover:bg-pearly-light hover:border-pearly-dark/30 transition-all">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />
+            </svg>
+            GitHub
+          </a>
+          <a href="https://github.com/Funkin-Musician/Pearly-Tracking/releases" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-pearly-dark rounded-full hover:bg-pearly-mid transition-all shadow-sm">
+            Download Beta
+          </a>
+        </div>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false"
+                class="md:hidden inline-flex items-center justify-center p-2.5 rounded-xl text-pearly-dark hover:bg-pearly-light border border-transparent hover:border-pearly-border transition-colors">
+          <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-pearly-border bg-white px-4 pt-3 pb-5 space-y-1">
+      <a href="#active-beta" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-pearly-light hover:text-pearly-dark">Active Beta</a>
+      <a href="#ecosystem" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-pearly-light hover:text-pearly-dark">Suite (11 Apps)</a>
+      <a href="#open-source" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-pearly-light hover:text-pearly-dark">Open Source</a>
+      <a href="#self-host" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-pearly-light hover:text-pearly-dark">Self-Host</a>
+      <div class="pt-3 flex gap-2.5">
+        <a href="https://github.com/Funkin-Musician/Pearly-Tracking" target="_blank" rel="noopener noreferrer"
+           class="flex-1 text-center px-4 py-2.5 text-sm font-semibold text-pearly-dark border border-pearly-border rounded-full hover:bg-pearly-light">
+          GitHub
+        </a>
+        <a href="https://github.com/Funkin-Musician/Pearly-Tracking/releases" target="_blank" rel="noopener noreferrer"
+           class="flex-1 text-center px-4 py-2.5 text-sm font-semibold text-white bg-pearly-dark rounded-full hover:bg-pearly-mid">
+          Download Beta
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         2. CLEAN EDITORIAL HERO SECTION (NO INLINE DEMOS)
+    ========================================================== -->
+    <section class="relative pt-16 pb-20 sm:pt-24 sm:pb-28 bg-gradient-to-b from-white via-white to-pearly-light border-b border-pearly-border">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pearly-yellowSoft border border-pearly-yellow text-pearly-dark text-xs font-mono font-medium mb-7">
+          <span class="w-2 h-2 rounded-full bg-pearly-dark"></span>
+          Open-Source Personal Finance Suite • Local-First &amp; Zero Ads
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-[3.65rem] font-extrabold tracking-tight text-pearly-dark leading-[1.07]">
+          Money tools that respect you. Zero bloat. Open source.
+        </h1>
+
+        <p class="mt-6 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
+          <strong class="font-semibold text-pearly-dark">PEAR:LY</strong> is a connected family of lightweight, transparent personal finance apps—led by our active beta
+          <span class="font-semibold text-pearly-dark">PEAR:LY Tracking</span> for Android &amp; PC. Own your ledger, skip subscription fatigue, and keep your data yours.
+        </p>
+
+        <div class="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+          <a href="https://github.com/Funkin-Musician/Pearly-Tracking/releases" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-pearly-dark text-white text-sm font-semibold hover:bg-pearly-mid transition-all shadow-sm">
+            Download Active Beta (Android &amp; PC)
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+          </a>
+          <a href="#ecosystem"
+             class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white text-pearly-dark border border-pearly-border text-sm font-semibold hover:bg-pearly-light hover:border-pearly-dark/30 transition-all">
+            Explore All 11 Apps
+          </a>
+        </div>
+
+        <!-- Clean Trust Metrics Strip -->
+        <div class="mt-14 pt-8 border-t border-pearly-border grid grid-cols-3 gap-4 max-w-xl mx-auto">
+          <div>
+            <div class="font-mono text-lg sm:text-xl font-bold text-pearly-dark">11 Apps</div>
+            <div class="text-xs text-slate-500 mt-0.5">Connected suite</div>
+          </div>
+          <div>
+            <div class="font-mono text-lg sm:text-xl font-bold text-pearly-dark">Android &amp; PC</div>
+            <div class="text-xs text-slate-500 mt-0.5">Active Beta live</div>
+          </div>
+          <div>
+            <div class="font-mono text-lg sm:text-xl font-bold text-pearly-dark">$0 Core</div>
+            <div class="text-xs text-slate-500 mt-0.5">Open-source forever</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. FLAGSHIP "DOWNLOAD ACTIVE BETA" SHOWCASE
+    ========================================================== -->
+    <section id="active-beta" class="py-20 sm:py-24 bg-white border-b border-pearly-border">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-pearly-dark text-white p-7 sm:p-10 lg:p-12 border border-pearly-mid shadow-lg">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <!-- Left: Active Beta Details & Download Links -->
+            <div class="lg:col-span-7">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="px-3 py-1 rounded-full bg-pearly-yellow text-pearly-dark font-mono text-xs font-bold">
+                  ACTIVE BETA • AVAILABLE NOW
+                </span>
+                <span class="font-mono text-xs text-white/70">Personal Banking &amp; Wallet Tracker</span>
+              </div>
+
+              <h2 class="mt-5 text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                PEAR:LY Tracking
+              </h2>
+              <p class="mt-3.5 text-white/80 text-base leading-relaxed max-w-xl">
+                Track multiple bank accounts, cash wallets, and daily expenses in one calm, local-first ledger. Download the latest release directly from GitHub for Android or PC—no app store gatekeepers, no ads.
+              </p>
+
+              <!-- Direct GitHub Releases Download Buttons -->
+              <div class="mt-7 flex flex-wrap gap-3">
+                <a href="https://github.com/Funkin-Musician/Pearly-Tracking/releases" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-pearly-yellow text-pearly-dark text-sm font-bold hover:bg-pearly-yellowSoft transition-colors shadow-sm">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                  Download for Android (APK)
+                </a>
+
+                <a href="https://github.com/Funkin-Musician/Pearly-Tracking/releases" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-white text-pearly-dark text-sm font-bold hover:bg-pearly-light transition-colors shadow-sm">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                  Download for PC
+                </a>
+              </div>
+
+              <!-- Secondary Links: Source + On-Demand Interactive Preview -->
+              <div class="mt-4 flex flex-wrap items-center gap-3">
+                <a href="https://github.com/Funkin-Musician/Pearly-Tracking" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-mono font-medium transition-colors border border-white/15">
+                  View Source on GitHub ↗
+                </a>
+                <button type="button" onclick="openInteractivePreview('tracking')"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-transparent hover:bg-white/10 text-pearly-yellow text-xs font-mono font-medium transition-colors border border-pearly-yellow/40">
+                  See What It Does →
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Tidy 3-Step Install Note -->
+            <div class="lg:col-span-5">
+              <div class="rounded-2xl bg-white/5 border border-white/15 p-6">
+                <div class="font-mono text-xs uppercase tracking-wider text-pearly-yellow font-semibold">
+                  3-Step Install via GitHub Releases
+                </div>
+                <ol class="mt-4 space-y-4 text-sm text-white/85">
+                  <li class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-pearly-yellow text-pearly-dark font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <span>Open the <a href="https://github.com/Funkin-Musician/Pearly-Tracking/releases" target="_blank" rel="noopener noreferrer" class="underline text-pearly-yellow hover:text-pearly-yellowSoft">GitHub Releases</a> page and expand the latest Active Beta release assets.</span>
+                  </li>
+                  <li class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-pearly-yellow text-pearly-dark font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <span>Pick the <strong class="text-white">Android (.apk)</strong> file for mobile or the <strong class="text-white">PC / Desktop</strong> package for Windows.</span>
+                  </li>
+                  <li class="flex items-start gap-3">
+                    <span class="w-6 h-6 rounded-full bg-pearly-yellow text-pearly-dark font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <span>Install and start tracking immediately offline, or connect your own Firebase project for sync.</span>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. FILTERABLE 11-APP PEAR:LY SUITE DIRECTORY
+    ========================================================== -->
+    <section id="ecosystem" class="py-20 sm:py-24 bg-pearly-light border-b border-pearly-border">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div class="max-w-2xl">
+            <div class="font-mono text-xs font-semibold uppercase tracking-widest text-pearly-mid">The Ecosystem</div>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-pearly-dark">
+              11 focused apps. One clean brand.
+            </h2>
+            <p class="mt-3 text-slate-600 text-base">
+              Click any app to read its breakdown, see how it stays free &amp; open source, or launch an interactive preview when you choose.
+            </p>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="suite-filters" class="flex flex-wrap gap-2">
+            <button type="button" data-filter="all"
+                    class="filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-pearly-dark text-white">
+              All (11)
+            </button>
+            <button type="button" data-filter="active"
+                    class="filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-white text-slate-700 border border-pearly-border hover:border-pearly-dark/30">
+              Active Beta
+            </button>
+            <button type="button" data-filter="daily"
+                    class="filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-white text-slate-700 border border-pearly-border hover:border-pearly-dark/30">
+              Daily Money
+            </button>
+            <button type="button" data-filter="work"
+                    class="filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-white text-slate-700 border border-pearly-border hover:border-pearly-dark/30">
+              Freelance &amp; Work
+            </button>
+            <button type="button" data-filter="planning"
+                    class="filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-white text-slate-700 border border-pearly-border hover:border-pearly-dark/30">
+              Planning &amp; Security
+            </button>
+          </div>
+        </div>
+
+        <!-- App Cards Grid -->
+        <div id="suite-grid" class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. OPEN SOURCE TRANSPARENCY & PHILOSOPHY
+    ========================================================== -->
+    <section id="open-source" class="py-20 sm:py-24 bg-white border-b border-pearly-border">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto">
+          <div class="font-mono text-xs font-semibold uppercase tracking-widest text-pearly-mid">Transparent Model</div>
+          <h2 class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-pearly-dark">
+            Free to own. Paid only for cloud convenience.
+          </h2>
+          <p class="mt-3 text-slate-600 text-base">
+            We never paywall basic math or hold your data hostage. Self-host or run locally for free forever, or let PEAR:LY+ handle sync and backups.
+          </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="flex flex-col justify-between p-7 rounded-3xl bg-pearly-light border border-pearly-border">
+            <div>
+              <div class="font-mono text-xs font-semibold text-pearly-mid uppercase">Open Source Core</div>
+              <div class="mt-3 flex items-baseline gap-1.5">
+                <span class="text-4xl font-extrabold text-pearly-dark font-mono">$0</span>
+                <span class="text-sm text-slate-500">forever</span>
+              </div>
+              <p class="mt-3 text-sm text-slate-600">
+                Inspect every line of code on GitHub, run offline on Android or PC, or self-host on your own terms.
+              </p>
+              <ul class="mt-6 space-y-3 text-sm text-slate-700">
+                <li class="flex items-start gap-2.5"><span class="text-pearly-dark font-bold">✓</span> Auditable open-source code</li>
+                <li class="flex items-start gap-2.5"><span class="text-pearly-dark font-bold">✓</span> Local-first offline storage</li>
+                <li class="flex items-start gap-2.5"><span class="text-pearly-dark font-bold">✓</span> Manual CSV &amp; JSON export anytime</li>
+                <li class="flex items-start gap-2.5"><span class="text-pearly-dark font-bold">✓</span> Zero ads, zero daily caps</li>
+              </ul>
+            </div>
+            <a href="https://github.com/Funkin-Musician/Pearly-Tracking" target="_blank" rel="noopener noreferrer"
+               class="mt-8 block text-center py-3 px-4 rounded-xl bg-white border border-pearly-border text-sm font-semibold text-pearly-dark hover:border-pearly-dark/40 transition-colors">
+              View on GitHub
+            </a>
+          </div>
+
+          <div class="flex flex-col justify-between p-7 rounded-3xl bg-pearly-dark text-white border border-pearly-mid shadow-lg relative">
+            <span class="absolute -top-3 right-6 px-3 py-1 rounded-full bg-pearly-yellow text-pearly-dark font-mono text-[11px] font-bold">
+              OPTIONAL CLOUD
+            </span>
+            <div>
+              <div class="font-mono text-xs font-semibold text-pearly-yellow uppercase">PEAR:LY+ Cloud</div>
+              <div class="mt-3 flex items-baseline gap-1.5">
+                <span class="text-4xl font-extrabold text-white font-mono">Cloud</span>
+                <span class="text-sm text-white/65">all 11 apps</span>
+              </div>
+              <p class="mt-3 text-sm text-white/80">
+                One optional account that seamlessly syncs your entire PEAR:LY suite across phone and desktop.
+              </p>
+              <ul class="mt-6 space-y-3 text-sm text-white/90">
+                <li class="flex items-start gap-2.5"><span class="text-pearly-yellow font-bold">✓</span> Automatic cross-device sync</li>
+                <li class="flex items-start gap-2.5"><span class="text-pearly-yellow font-bold">✓</span> Encrypted automated cloud backups</li>
+                <li class="flex items-start gap-2.5"><span class="text-pearly-yellow font-bold">✓</span> Shared family &amp; group trip spaces</li>
+                <li class="flex items-start gap-2.5"><span class="text-pearly-yellow font-bold">✓</span> AI receipt OCR &amp; bill alerts</li>
+              </ul>
+            </div>
+            <a href="#self-host"
+               class="mt-8 block text-center py-3 px-4 rounded-xl bg-pearly-yellow text-pearly-dark text-sm font-bold hover:bg-pearly-yellowSoft transition-colors">
+              Join Launch List
+            </a>
+          </div>
+
+          <div class="flex flex-col justify-between p-7 rounded-3xl bg-pearly-light border border-pearly-border">
+            <div>
+              <div class="font-mono text-xs font-semibold text-pearly-mid uppercase">Supporter Key</div>
+              <div class="mt-3 flex items-baseline gap-1.5">
+                <span class="text-4xl font-extrabold text-pearly-dark font-mono">1x</span>
+                <span class="text-sm text-slate-500">one-time key</span>
+              </div>
+              <p class="mt-3 text-sm text-slate-600">
+                Hate monthly subscriptions? Back indie open-source development with a single lifetime supporter key.
+              </p>
+              <ul class="mt-6 space-y-3 text-sm text-slate-700">
+                <li class="flex items-start gap-2.5"><span class="text-pearly-dark font-bold">✓</span> Lifetime supporter badge in-app</li>
+                <li class="flex items-start gap-2.5"><span class="text-pearly-dark font-bold">✓</span> Custom icons &amp; editorial themes</li>
+                <li class="flex items-start gap-2.5"><span class="text-pearly-dark font-bold">✓</span> Early access to beta builds</li>
+                <li class="flex items-start gap-2.5"><span class="text-pearly-dark font-bold">✓</span> Directly funds independent work</li>
+              </ul>
+            </div>
+            <a href="#self-host"
+               class="mt-8 block text-center py-3 px-4 rounded-xl bg-white border border-pearly-border text-sm font-semibold text-pearly-dark hover:border-pearly-dark/40 transition-colors">
+              Notify Me at Launch
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. SELF-HOST QUICKSTART & EARLY ACCESS
+    ========================================================== -->
+    <section id="self-host" class="py-20 sm:py-24 bg-pearly-light">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-6">
+            <div class="font-mono text-xs font-semibold uppercase tracking-widest text-pearly-mid">Self-Host in Seconds</div>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-pearly-dark">
+              Clone it. Run it locally. Own it.
+            </h2>
+            <p class="mt-3 text-slate-600 text-sm sm:text-base">
+              Built on lightweight web standards so you don't need a massive server cluster just to track your own money.
+            </p>
+
+            <div class="mt-6 rounded-2xl bg-pearly-dark text-white p-5 border border-pearly-mid shadow-md">
+              <div class="flex items-center justify-between pb-3.5 border-b border-white/15">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-white/30"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-white/30"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-pearly-yellow"></span>
+                  <span class="ml-2 font-mono text-xs text-white/60">terminal — Pearly-Tracking</span>
+                </div>
+                <button type="button" onclick="copyQuickstart()"
+                        class="px-3 py-1 rounded-lg bg-pearly-yellow text-pearly-dark font-mono text-xs font-semibold hover:bg-pearly-yellowSoft transition-colors">
+                  Copy
+                </button>
+              </div>
+              <pre class="mt-4 font-mono text-xs sm:text-sm leading-relaxed text-white/95 overflow-x-auto"><code><span class="text-pearly-yellow">$</span> git clone https://github.com/Funkin-Musician/Pearly-Tracking.git
+<span class="text-pearly-yellow">$</span> cd Pearly-Tracking
+<span class="text-pearly-yellow">$</span> open index.html</code></pre>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="p-7 sm:p-9 rounded-3xl bg-white border border-pearly-border shadow-sm">
+              <span class="inline-block px-3 py-1 rounded-full bg-pearly-yellowSoft border border-pearly-yellow text-pearly-dark font-mono text-xs font-semibold">
+                Early Access &amp; Release Notes
+              </span>
+              <h3 class="mt-4 text-2xl font-extrabold text-pearly-dark">
+                Join the PEAR:LY Launch List
+              </h3>
+              <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+                Get notified when <strong class="text-pearly-dark">PEAR:LY Split</strong> ships its public beta, plus release alerts for new Android &amp; PC builds. Zero spam, ever.
+              </p>
+
+              <form id="launch-list-form" class="mt-6 flex flex-col sm:flex-row gap-3">
+                <label for="launch-email" class="sr-only">Email address</label>
+                <input id="launch-email" type="email" required placeholder="you@domain.com"
+                       class="flex-1 px-4 py-3 rounded-xl bg-pearly-light border border-pearly-border text-sm focus:outline-none focus:border-pearly-dark" />
+                <button type="submit"
+                        class="px-6 py-3 rounded-xl bg-pearly-dark text-white text-sm font-semibold hover:bg-pearly-mid transition-colors shrink-0">
+                  Join List
+                </button>
+              </form>
+              <p id="launch-feedback" class="mt-3 text-xs font-mono text-pearly-mid hidden"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       7. CLEAN DARK GREEN FOOTER
+  ========================================================== -->
+  <footer class="bg-pearly-dark text-white border-t border-pearly-mid">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-10 border-b border-white/15">
+        <div class="max-w-md">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-white flex items-center justify-center">
+              <span class="w-3 h-3 rounded-full bg-pearly-dark"></span>
+            </span>
+            <span class="font-extrabold text-lg tracking-tight text-white">
+              PEAR<span class="inline-block px-0.5 mx-0.5 rounded bg-pearly-yellow text-pearly-dark">:</span>LY
+            </span>
+          </div>
+          <p class="mt-3 text-sm text-white/75 leading-relaxed">
+            An independent, open-source personal finance ecosystem built for clarity, privacy, and zero subscription fatigue.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/80">
+          <a href="#active-beta" class="hover:text-pearly-yellow transition-colors">Active Beta</a>
+          <a href="#ecosystem" class="hover:text-pearly-yellow transition-colors">Suite</a>
+          <a href="https://github.com/Funkin-Musician/Pearly-Tracking/releases" target="_blank" rel="noopener noreferrer" class="hover:text-pearly-yellow transition-colors">Releases</a>
+          <a href="https://github.com/Funkin-Musician/Pearly-Tracking" target="_blank" rel="noopener noreferrer" class="hover:text-pearly-yellow transition-colors">GitHub</a>
+          <button type="button" onclick="replayPearlIntro()"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-pearly-yellow hover:text-pearly-dark text-xs font-mono transition-colors">
+            <span>↻</span> Replay Pearl Intro
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-white/55">
+        <div>© 2026 PEAR:LY Open-Source Suite. All rights reserved.</div>
+        <div>Local-First • Transparent • Built with care</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       APP DETAIL MODAL (WITH WORKFLOW & OPTIONAL PREVIEW TRIGGER)
+  ========================================================== -->
+  <div id="app-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-backdrop" class="modal-backdrop fixed inset-0 bg-slate-900/45 backdrop-blur-xs opacity-0" onclick="closeAppModal()"></div>
+    <div id="modal-panel" class="modal-panel relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-3xl border border-pearly-border shadow-2xl p-6 sm:p-8 opacity-0 scale-95">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="modal-status" class="inline-block px-3 py-1 rounded-full font-mono text-xs font-semibold"></span>
+          <h3 id="modal-title" class="mt-3 text-2xl font-extrabold text-pearly-dark"></h3>
+          <p id="modal-tagline" class="text-sm text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeAppModal()" aria-label="Close modal"
+                class="p-2 rounded-xl text-slate-400 hover:text-pearly-dark hover:bg-pearly-light transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-5 space-y-4 text-sm">
+        <div class="p-4 rounded-2xl bg-pearly-light border border-pearly-border">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-pearly-mid font-semibold">What It Solves</div>
+          <p id="modal-problem" class="mt-1.5 text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white border border-pearly-border">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-pearly-dark font-semibold">How It Works</div>
+          <ol id="modal-steps" class="mt-2 space-y-1.5 text-xs text-slate-600 list-decimal list-inside"></ol>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="p-4 rounded-2xl bg-white border border-pearly-border">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-pearly-dark font-semibold">Free Open-Source Core</div>
+            <p id="modal-free" class="mt-1.5 text-slate-600 text-xs leading-relaxed"></p>
+          </div>
+          <div class="p-4 rounded-2xl bg-pearly-yellowSoft/70 border border-pearly-yellow">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-pearly-dark font-semibold">PEAR:LY+ Cloud</div>
+            <p id="modal-paid" class="mt-1.5 text-slate-700 text-xs leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-actions" class="mt-6 flex flex-wrap items-center justify-end gap-2.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ON-DEMAND INTERACTIVE PREVIEW MODAL
+       Only opens when the user clicks "See What It Does"
+  ========================================================== -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+    <div id="preview-backdrop" class="modal-backdrop fixed inset-0 bg-slate-900/50 backdrop-blur-xs opacity-0" onclick="closeInteractivePreview()"></div>
+    <div id="preview-panel" class="modal-panel relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl border border-pearly-border shadow-2xl p-6 sm:p-7 opacity-0 scale-95">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-pearly-border">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-pearly-yellowSoft border border-pearly-yellow text-pearly-dark font-mono text-[11px] font-semibold">
+            ON-DEMAND INTERACTIVE PREVIEW
+          </span>
+          <h3 id="preview-modal-title" class="mt-2 text-xl sm:text-2xl font-extrabold text-pearly-dark"></h3>
+          <p id="preview-modal-sub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeInteractivePreview()" aria-label="Close interactive preview"
+                class="p-2 rounded-xl text-slate-400 hover:text-pearly-dark hover:bg-pearly-light transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Brief Liquid-Pearl Micro-Transition State -->
+      <div id="preview-loading" class="hidden py-14 flex-col items-center justify-center text-center">
+        <div class="w-12 h-12 rounded-full bg-pearly-light border border-pearly-border flex items-center justify-center pearl-pulse">
+          <span class="w-6 h-6 rounded-full bg-pearly-dark border-2 border-pearly-yellow"></span>
+        </div>
+        <div class="mt-3 font-mono text-xs text-pearly-mid">Loading interactive preview…</div>
+      </div>
+
+      <!-- Preview Body Container -->
+      <div id="preview-body" class="mt-5">
+        <!-- Populated dynamically for Tracking or Split -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT
+  ========================================================== -->
+  <script>
+    const GITHUB_REPO_URL = 'https://github.com/Funkin-Musician/Pearly-Tracking';
+    const GITHUB_RELEASES_URL = 'https://github.com/Funkin-Musician/Pearly-Tracking/releases';
+
+    /* ---------------------------------------------------------
+       1. SIGNATURE PEARL LIQUID LOADING ANIMATION
+    ---------------------------------------------------------- */
+    function runPearlLoader() {
+      const loader = document.getElementById('pearl-loader');
+      const liquidGroup = document.getElementById('pearl-liquid-level');
+      const progressText = document.getElementById('pearl-progress-text');
+      if (!loader || !liquidGroup || !progressText) return;
+
+      loader.classList.remove('hidden-loader');
+      loader.style.display = 'flex';
+
+      const duration = 1750;
+      const startTime = performance.now();
+
+      function animateFill(now) {
+        const elapsed = now - startTime;
+        const rawProgress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - rawProgress, 3);
+        const pct = Math.round(eased * 100);
+
+        const translateY = 116 - (eased * 114);
+        liquidGroup.setAttribute('transform', `translate(0, ${translateY.toFixed(1)})`);
+        progressText.textContent = `${pct}%`;
+
+        if (rawProgress < 1) {
+          requestAnimationFrame(animateFill);
+        } else {
+          setTimeout(() => {
+            loader.classList.add('hidden-loader');
+            setTimeout(() => {
+              loader.style.display = 'none';
+            }, 600);
+          }, 200);
+        }
+      }
+
+      requestAnimationFrame(animateFill);
+    }
+
+    function replayPearlIntro() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      runPearlLoader();
+    }
+
+    /* ---------------------------------------------------------
+       2. MOBILE NAVIGATION MENU
+    ---------------------------------------------------------- */
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+
+    if (mobileMenuBtn) {
+      mobileMenuBtn.addEventListener('click', () => {
+        const isHidden = mobileMenu.classList.toggle('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+        iconOpen.classList.toggle('hidden', !isHidden);
+        iconClose.classList.toggle('hidden', isHidden);
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          iconOpen.classList.remove('hidden');
+          iconClose.classList.add('hidden');
+        });
+      });
+    }
+
+    /* ---------------------------------------------------------
+       3. SUITE DIRECTORY DATA (11 APPS)
+    ---------------------------------------------------------- */
+    const SUITE_APPS = [
+      {
+        id: 'tracking',
+        code: '00',
+        name: 'PEAR:LY Tracking',
+        tagline: 'Personal Banking & Multi-Wallet Ledger',
+        status: 'Active Beta',
+        statusStyle: 'bg-pearly-dark text-white',
+        category: 'active',
+        hasPreview: true,
+        problem: 'Most personal finance apps bombard you with ads, lock basic exports behind subscriptions, or require handing over bank credentials.',
+        steps: [
+          'Add your checking accounts, savings, and cash wallets locally.',
+          'Log daily income or expenses in seconds with clean category tags.',
+          'Export CSV/JSON anytime or sync optionally via your own Firebase.'
+        ],
+        free: 'Unlimited accounts, cash & bank ledgers, offline-first local storage, optional personal Firebase sync, CSV/JSON export.',
+        paid: 'Encrypted cross-device PEAR:LY+ Cloud sync, automated snapshots, and 1-tap imports from companion apps.'
+      },
+      {
+        id: 'split',
+        code: '01',
+        name: 'PEAR:LY Split',
+        tagline: 'Group Expense & Hangout Splitter',
+        status: 'In Development',
+        statusStyle: 'bg-pearly-yellow text-pearly-dark',
+        category: 'daily',
+        hasPreview: true,
+        problem: 'Popular bill splitters cap free users at 4 expenses/day and force every friend to create an account just to split dinner.',
+        steps: [
+          'Create a group and share a zero-signup link in your group chat.',
+          'Log expenses with exact integer-cent math and debt simplification.',
+          'Push your net share directly into PEAR:LY Tracking with one tap.'
+        ],
+        free: 'Unlimited groups & expenses, zero-signup guest links, integer-cent debt simplification, and 1-tap sync to PEAR:LY Tracking.',
+        paid: 'AI itemized receipt scanning, live multi-currency conversion, and one-time Group Trip Passes.'
+      },
+      {
+        id: 'sub',
+        code: '02',
+        name: 'PEAR:LY Sub',
+        tagline: 'Subscription & Recurring Bill Radar',
+        status: 'Planned',
+        statusStyle: 'bg-pearly-light text-slate-600 border border-pearly-border',
+        category: 'daily',
+        hasPreview: false,
+        problem: 'Forgotten streaming plans, cloud bills, and annual renewals silently drain accounts before you notice.',
+        steps: [
+          'Add recurring monthly or annual bills to a visual renewal calendar.',
+          'See total monthly fixed burn at a glance.',
+          'Get reminded before renewal dates so you can cancel unused plans.'
+        ],
+        free: 'Visual renewal calendar, local recurring bill tracker, and manual cancellation checklists.',
+        paid: 'Automated email-receipt detection and push/Telegram/WhatsApp "cancel before renewal" alerts.'
+      },
+      {
+        id: 'invoice',
+        code: '03',
+        name: 'PEAR:LY Invoice',
+        tagline: 'Freelancer Billing & Quotes',
+        status: 'Planned',
+        statusStyle: 'bg-pearly-light text-slate-600 border border-pearly-border',
+        category: 'work',
+        hasPreview: false,
+        problem: 'Freelancers pay hefty monthly fees just to send clean PDF invoices and track whether clients have paid.',
+        steps: [
+          'Generate clean PDF invoices and project quotes in seconds.',
+          'Track status across Draft, Sent, and Paid.',
+          'Automatically log paid invoices as income in PEAR:LY Tracking.'
+        ],
+        free: 'Clean PDF invoice & quote generator, Draft/Sent/Paid tracking, and auto-logging paid jobs into PEAR:LY Tracking.',
+        paid: 'Custom agency branding, hosted client portals, and automated polite late-payment reminders.'
+      },
+      {
+        id: 'scan',
+        code: '04',
+        name: 'PEAR:LY Scan',
+        tagline: 'Receipt & Warranty Locker',
+        status: 'Planned',
+        statusStyle: 'bg-pearly-light text-slate-600 border border-pearly-border',
+        category: 'daily',
+        hasPreview: false,
+        problem: 'Paper receipts fade in wallets and electronics warranty dates vanish right when something breaks.',
+        steps: [
+          'Snap paper receipts and attach them to ledger entries.',
+          'Set warranty expiration countdowns for electronics and gear.',
+          'Export clean CSV tables for tax season or reimbursements.'
+        ],
+        free: 'Offline receipt snapping, manual CSV/ledger export, and local warranty expiration countdowns.',
+        paid: 'Encrypted cloud receipt vault and automated AI line-item extraction.'
+      },
+      {
+        id: 'goals',
+        code: '05',
+        name: 'PEAR:LY Goals',
+        tagline: 'Visual Savings Jars & Sinking Funds',
+        status: 'Planned',
+        statusStyle: 'bg-pearly-light text-slate-600 border border-pearly-border',
+        category: 'planning',
+        hasPreview: false,
+        problem: 'Keeping all savings in one flat bank balance makes it hard to tell what is set aside for travel, gear, or emergencies.',
+        steps: [
+          'Create dedicated visual buckets for specific savings targets.',
+          'Track deposit streaks and target completion dates.',
+          'Keep sinking funds clearly separated from daily spending.'
+        ],
+        free: 'Unlimited personal visual savings buckets, deposit streaks, and milestone tracking.',
+        paid: 'Shared savings jars for couples, families, or friend groups saving together for a trip.'
+      },
+      {
+        id: 'lens',
+        code: '06',
+        name: 'PEAR:LY Lens',
+        tagline: 'Impulse-Buy & Price-Drop Guard',
+        status: 'Planned',
+        statusStyle: 'bg-pearly-light text-slate-600 border border-pearly-border',
+        category: 'daily',
+        hasPreview: false,
+        problem: 'One-click checkouts make impulse spending effortless without showing the real cost in hours worked.',
+        steps: [
+          'Save items to your wishlist with a built-in 48-hour cool-off timer.',
+          'See how many hours of real work each item costs.',
+          'Buy only after the cool-off ends—or skip it and keep the cash.'
+        ],
+        free: 'Wishlist manager with a 48-hour cool-off timer and "hours of work" cost calculator.',
+        paid: 'Hosted automated price-drop alerts across favorite stores.'
+      },
+      {
+        id: 'vault',
+        code: '07',
+        name: 'PEAR:LY Vault',
+        tagline: 'Zero-Knowledge Card & Doc Safe',
+        status: 'Planned',
+        statusStyle: 'bg-pearly-light text-slate-600 border border-pearly-border',
+        category: 'planning',
+        hasPreview: false,
+        problem: 'Loyalty cards, bank numbers, tax PDFs, and software keys end up scattered across insecure notes apps.',
+        steps: [
+          'Encrypt sensitive financial docs locally on your device.',
+          'Organize loyalty cards, account numbers, and tax PDFs cleanly.',
+          'Unlock locally without ever exposing raw keys to a server.'
+        ],
+        free: 'Client-side encrypted local storage on a single device—keys never leave your hardware.',
+        paid: 'Zero-knowledge encrypted multi-device sync and emergency recovery access.'
+      },
+      {
+        id: 'shift',
+        code: '08',
+        name: 'PEAR:LY Shift',
+        tagline: 'Side-Hustle & Real Hourly Rate Tracker',
+        status: 'Planned',
+        statusStyle: 'bg-pearly-light text-slate-600 border border-pearly-border',
+        category: 'work',
+        hasPreview: false,
+        problem: 'Solo makers track gross revenue without seeing their real hourly profit after platform fees and tool expenses.',
+        steps: [
+          'Log freelance hours, gig payouts, and tool expenses per project.',
+          'See your true net hourly rate after fees and costs.',
+          'Push net earnings straight into PEAR:LY Tracking.'
+        ],
+        free: 'Session timer, gig payout & expense logger, and net profit push into PEAR:LY Tracking.',
+        paid: 'Client-ready timesheet PDFs, multi-project analytics, and small-team seats.'
+      },
+      {
+        id: 'pantry',
+        code: '09',
+        name: 'PEAR:LY Pantry',
+        tagline: 'Grocery Budget & Household Stock',
+        status: 'Planned',
+        statusStyle: 'bg-pearly-light text-slate-600 border border-pearly-border',
+        category: 'daily',
+        hasPreview: false,
+        problem: 'Households double-buy groceries and blow monthly food budgets because shopping lists are disconnected from spending.',
+        steps: [
+          'Track what is already in your kitchen alongside your shopping list.',
+          'Tie grocery runs directly to your monthly food budget.',
+          'Cut waste and stop double-buying essentials.'
+        ],
+        free: 'Offline kitchen inventory, smart shopping list, and monthly grocery budget link.',
+        paid: 'Real-time shared household workspace for families and roommates.'
+      },
+      {
+        id: 'pulse',
+        code: '10',
+        name: 'PEAR:LY Pulse',
+        tagline: 'All-in-One Net Worth Dashboard',
+        status: 'Planned',
+        statusStyle: 'bg-pearly-light text-slate-600 border border-pearly-border',
+        category: 'planning',
+        hasPreview: false,
+        problem: 'Getting a clean monthly snapshot of cash, goals, freelance income, and assets usually requires messy spreadsheets.',
+        steps: [
+          'Import JSON/CSV snapshots from any PEAR:LY app.',
+          'View liquid cash, savings goals, and net worth trends in one place.',
+          'Export clean monthly summaries for personal records.'
+        ],
+        free: 'Manual JSON/CSV import from any PEAR:LY app with clean exportable monthly reports.',
+        paid: 'Automatic live aggregation across all 11 PEAR:LY apps under one cloud account.'
+      }
+    ];
+
+    let activeFilter = 'all';
+
+    function renderSuiteGrid() {
+      const grid = document.getElementById('suite-grid');
+      const filtered = SUITE_APPS.filter((app) => activeFilter === 'all' || app.category === activeFilter);
+
+      grid.innerHTML = filtered.map((app) => `
+        <div class="group p-6 rounded-3xl bg-white border border-pearly-border hover:border-pearly-dark/40 hover:shadow-md transition-all flex flex-col justify-between h-full">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold text-slate-400">#${app.code}</span>
+              <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold ${app.statusStyle}">
+                ${app.status}
+              </span>
+            </div>
+            <h3 class="mt-4 text-lg font-extrabold text-pearly-dark group-hover:text-pearly-mid transition-colors">
+              ${app.name}
+            </h3>
+            <p class="mt-1.5 text-sm text-slate-600 leading-relaxed">
+              ${app.tagline}
+            </p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-pearly-border/70 flex items-center justify-between gap-2">
+            <button type="button" onclick="openAppModal('${app.id}')"
+                    class="text-xs font-mono font-semibold text-pearly-dark hover:text-pearly-mid transition-colors">
+              Inspect details →
+            </button>
+            ${app.hasPreview ? `
+              <button type="button" onclick="openInteractivePreview('${app.id}')"
+                      class="px-2.5 py-1 rounded-lg bg-pearly-yellowSoft border border-pearly-yellow text-pearly-dark font-mono text-[11px] font-semibold hover:bg-pearly-yellow transition-colors">
+                See What It Does
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          const isActive = b.getAttribute('data-filter') === activeFilter;
+          b.className = isActive
+            ? 'filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-pearly-dark text-white'
+            : 'filter-btn px-4 py-2 rounded-full text-xs font-semibold transition-all bg-white text-slate-700 border border-pearly-border hover:border-pearly-dark/30';
+        });
+        renderSuiteGrid();
+      });
+    });
+
+    /* ---------------------------------------------------------
+       4. APP DETAIL MODAL
+    ---------------------------------------------------------- */
+    function openAppModal(appId) {
+      const app = SUITE_APPS.find((a) => a.id === appId);
+      if (!app) return;
+
+      document.getElementById('modal-status').className = `inline-block px-3 py-1 rounded-full font-mono text-xs font-semibold ${app.statusStyle}`;
+      document.getElementById('modal-status').textContent = `#${app.code} • ${app.status}`;
+      document.getElementById('modal-title').textContent = app.name;
+      document.getElementById('modal-tagline').textContent = app.tagline;
+      document.getElementById('modal-problem').textContent = app.problem;
+      document.getElementById('modal-free').textContent = app.free;
+      document.getElementById('modal-paid').textContent = app.paid;
+
+      document.getElementById('modal-steps').innerHTML = app.steps
+        .map((step) => `<li>${escapeHtml(step)}</li>`)
+        .join('');
+
+      const actionsEl = document.getElementById('modal-actions');
+      let actionsHtml = '';
+
+      if (app.id === 'tracking') {
+        actionsHtml += `
+          <a href="${GITHUB_RELEASES_URL}" target="_blank" rel="noopener noreferrer"
+             class="px-4 py-2.5 rounded-xl bg-pearly-yellow text-pearly-dark text-xs sm:text-sm font-bold hover:bg-pearly-yellowSoft transition-colors">
+            Download Beta (Releases) ↗
+          </a>
+        `;
+      }
+
+      if (app.hasPreview) {
+        actionsHtml += `
+          <button type="button" onclick="closeAppModal(); openInteractivePreview('${app.id}');"
+                  class="px-4 py-2.5 rounded-xl bg-pearly-light border border-pearly-border text-pearly-dark text-xs sm:text-sm font-semibold hover:border-pearly-dark/40 transition-colors">
+            See What It Does
+          </button>
+        `;
+      }
+
+      actionsHtml += `
+        <button type="button" onclick="closeAppModal()"
+                class="px-5 py-2.5 rounded-xl bg-pearly-dark text-white text-xs sm:text-sm font-semibold hover:bg-pearly-mid transition-colors">
+          Done
+        </button>
+      `;
+      actionsEl.innerHTML = actionsHtml;
+
+      const modal = document.getElementById('app-modal');
+      const backdrop = document.getElementById('modal-backdrop');
+      const panel = document.getElementById('modal-panel');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('opacity-0', 'scale-95');
+      });
+    }
+
+    function closeAppModal() {
+      const modal = document.getElementById('app-modal');
+      const backdrop = document.getElementById('modal-backdrop');
+      const panel = document.getElementById('modal-panel');
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('opacity-0', 'scale-95');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 220);
+    }
+
+    /* ---------------------------------------------------------
+       5. ON-DEMAND INTERACTIVE PREVIEW MODAL
+          (Tracking Preview & Split Preview)
+    ---------------------------------------------------------- */
+    // State for Tracking Preview
+    let trackingCurrency = 'USD';
+    let trackingEntries = [
+      { id: 1, title: 'Client Design Deposit', account: 'Bank', type: 'income', amountMinor: 85000 },
+      { id: 2, title: 'Groceries & Produce', account: 'Bank', type: 'expense', amountMinor: 6450 },
+      { id: 3, title: 'Iced Coffee', account: 'Cash', type: 'expense', amountMinor: 550 },
+    ];
+    let nextTrackingId = 4;
+
+    // State for Split Preview
+    const DEMO_MEMBERS = ['You', 'Alex', 'Sam', 'Maya'];
+    let demoExpenses = [
+      { id: 1, title: 'Iced Coffee & Pastries', paidBy: 'You', amountMinor: 2800 },
+      { id: 2, title: 'Road Trip Fuel', paidBy: 'Alex', amountMinor: 6400 },
+      { id: 3, title: 'Beachside Dinner', paidBy: 'Sam', amountMinor: 9200 },
+    ];
+    let nextExpenseId = 4;
+
+    function openInteractivePreview(appId) {
+      const modal = document.getElementById('preview-modal');
+      const backdrop = document.getElementById('preview-backdrop');
+      const panel = document.getElementById('preview-panel');
+      const titleEl = document.getElementById('preview-modal-title');
+      const subEl = document.getElementById('preview-modal-sub');
+      const loadingEl = document.getElementById('preview-loading');
+      const bodyEl = document.getElementById('preview-body');
+
+      if (appId === 'tracking') {
+        titleEl.textContent = 'PEAR:LY Tracking — Interactive Preview';
+        subEl.textContent = 'Sample multi-wallet ledger. Data stays in-memory for this preview.';
+      } else {
+        titleEl.textContent = 'PEAR:LY Split — Interactive Preview';
+        subEl.textContent = 'Exact integer-cent math with minimum-transfer debt simplification.';
+      }
+
+      bodyEl.innerHTML = '';
+      loadingEl.classList.remove('hidden');
+      loadingEl.classList.add('flex');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('opacity-0', 'scale-95');
+      });
+
+      // Brief liquid-pearl micro-transition
+      setTimeout(() => {
+        loadingEl.classList.add('hidden');
+        loadingEl.classList.remove('flex');
+        if (appId === 'tracking') {
+          renderTrackingPreview();
+        } else {
+          renderSplitPreview();
+        }
+      }, 380);
+    }
+
+    function closeInteractivePreview() {
+      const modal = document.getElementById('preview-modal');
+      const backdrop = document.getElementById('preview-backdrop');
+      const panel = document.getElementById('preview-panel');
+
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('opacity-0', 'scale-95');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 220);
+    }
+
+    /* --- TRACKING INTERACTIVE PREVIEW --- */
+    function formatTrackingMoney(cents) {
+      const symbol = trackingCurrency === 'USD' ? '$' : '€';
+      const val = trackingCurrency === 'USD' ? cents : Math.round(cents * 0.92);
+      return `${symbol}${(val / 100).toFixed(2)}`;
+    }
+
+    function renderTrackingPreview() {
+      const bodyEl = document.getElementById('preview-body');
+
+      // Base starting balances + ledger entries
+      let bankMinor = 320000;
+      let cashMinor = 42000;
+      trackingEntries.forEach((e) => {
+        const delta = e.type === 'income' ? e.amountMinor : -e.amountMinor;
+        if (e.account === 'Bank') bankMinor += delta;
+        else cashMinor += delta;
+      });
+      const totalMinor = bankMinor + cashMinor;
+
+      bodyEl.innerHTML = `
+        <div class="space-y-5">
+          <!-- Balances Header -->
+          <div class="p-5 rounded-2xl bg-pearly-dark text-white">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs text-white/70">COMBINED LIQUID BALANCE</span>
+              <button type="button" onclick="toggleTrackingPreviewCurrency()"
+                      class="px-2.5 py-1 rounded-lg bg-pearly-yellow text-pearly-dark font-mono text-[11px] font-bold hover:bg-pearly-yellowSoft transition-colors">
+                Currency: ${trackingCurrency} ↻
+              </button>
+            </div>
+            <div class="mt-1 font-mono text-3xl font-bold">${formatTrackingMoney(totalMinor)}</div>
+            <div class="mt-4 grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+                <div class="font-mono text-[10px] text-white/65">CHECKING • BANK</div>
+                <div class="mt-0.5 font-mono text-sm font-bold">${formatTrackingMoney(bankMinor)}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white/10 border border-white/10">
+                <div class="font-mono text-[10px] text-white/65">CASH WALLET</div>
+                <div class="mt-0.5 font-mono text-sm font-bold text-pearly-yellow">${formatTrackingMoney(cashMinor)}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Add Entry Form -->
+          <form id="tracking-preview-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="tp-title" type="text" required placeholder="Note (e.g. Lunch)"
+                   class="sm:col-span-4 px-3 py-2.5 rounded-xl border border-pearly-border text-sm bg-pearly-light focus:outline-none focus:border-pearly-dark" />
+            <select id="tp-account" class="sm:col-span-2 px-2.5 py-2.5 rounded-xl border border-pearly-border text-sm bg-pearly-light focus:outline-none focus:border-pearly-dark">
+              <option value="Bank">Bank</option>
+              <option value="Cash">Cash</option>
+            </select>
+            <select id="tp-type" class="sm:col-span-2 px-2.5 py-2.5 rounded-xl border border-pearly-border text-sm bg-pearly-light focus:outline-none focus:border-pearly-dark">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+            <input id="tp-amount" type="number" step="0.01" min="0.01" required placeholder="12.50"
+                   class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-pearly-border text-sm font-mono bg-pearly-light focus:outline-none focus:border-pearly-dark" />
+            <button type="submit" class="sm:col-span-2 py-2.5 px-3 rounded-xl bg-pearly-dark text-white text-sm font-semibold hover:bg-pearly-mid transition-colors">
+              Add
+            </button>
+          </form>
+
+          <!-- Recent Entries -->
+          <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+            ${trackingEntries.map((item) => `
+              <div class="flex items-center justify-between p-3 rounded-xl bg-pearly-light border border-pearly-border text-sm">
+                <div>
+                  <div class="font-semibold text-pearly-dark">${escapeHtml(item.title)}</div>
+                  <div class="text-[11px] font-mono text-slate-500">${item.account} • ${item.type}</div>
+                </div>
+                <div class="font-mono font-bold ${item.type === 'income' ? 'text-pearly-dark' : 'text-slate-700'}">
+                  ${item.type === 'income' ? '+' : '-'}${formatTrackingMoney(item.amountMinor)}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="pt-3 border-t border-pearly-border flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-slate-500">Like how clean it feels?</span>
+            <a href="${GITHUB_RELEASES_URL}" target="_blank" rel="noopener noreferrer"
+               class="px-4 py-2 rounded-xl bg-pearly-yellow text-pearly-dark text-xs font-bold hover:bg-pearly-yellowSoft transition-colors">
+              Download Android / PC Beta on GitHub ↗
+            </a>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('tracking-preview-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('tp-title').value.trim();
+        const account = document.getElementById('tp-account').value;
+        const type = document.getElementById('tp-type').value;
+        const val = parseFloat(document.getElementById('tp-amount').value);
+        if (!title || isNaN(val) || val <= 0) return;
+
+        trackingEntries.unshift({
+          id: nextTrackingId++,
+          title,
+          account,
+          type,
+          amountMinor: Math.round(val * 100),
+        });
+        renderTrackingPreview();
+      });
+    }
+
+    function toggleTrackingPreviewCurrency() {
+      trackingCurrency = trackingCurrency === 'USD' ? 'EUR' : 'USD';
+      renderTrackingPreview();
+    }
+
+    /* --- SPLIT INTERACTIVE PREVIEW --- */
+    function formatCents(cents) {
+      return '$' + (cents / 100).toFixed(2);
+    }
+
+    function buildEqualSplits(amountMinor, members) {
+      const base = Math.floor(amountMinor / members.length);
+      let remainder = amountMinor - base * members.length;
+      const splits = {};
+      for (const m of members) {
+        splits[m] = base + (remainder > 0 ? 1 : 0);
+        if (remainder > 0) remainder--;
+      }
+      return splits;
+    }
+
+    function simplifyDebts(expenses) {
+      const balances = {};
+      for (const m of DEMO_MEMBERS) balances[m] = 0;
+
+      for (const exp of expenses) {
+        const splits = buildEqualSplits(exp.amountMinor, DEMO_MEMBERS);
+        let total = 0;
+        for (const [member, owed] of Object.entries(splits)) {
+          balances[member] -= owed;
+          total += owed;
+        }
+        balances[exp.paidBy] += total;
+      }
+
+      const debtors = [];
+      const creditors = [];
+      for (const [person, net] of Object.entries(balances)) {
+        if (net < 0) debtors.push({ person, amount: -net });
+        else if (net > 0) creditors.push({ person, amount: net });
+      }
+
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const settleAmount = Math.min(debtors[i].amount, creditors[j].amount);
+        if (settleAmount > 0) {
+          transfers.push({ from: debtors[i].person, to: creditors[j].person, amount: settleAmount });
+        }
+        debtors[i].amount -= settleAmount;
+        creditors[j].amount -= settleAmount;
+        if (debtors[i].amount === 0) i++;
+        if (creditors[j].amount === 0) j++;
+      }
+      return transfers;
+    }
+
+    function renderSplitPreview() {
+      const bodyEl = document.getElementById('preview-body');
+      const totalMinor = demoExpenses.reduce((sum, e) => sum + e.amountMinor, 0);
+      const transfers = simplifyDebts(demoExpenses);
+
+      bodyEl.innerHTML = `
+        <div class="space-y-5">
+          <!-- Add Expense Form -->
+          <form id="split-preview-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="sp-title" type="text" required placeholder="Expense (e.g. Pizza)"
+                   class="sm:col-span-5 px-3 py-2.5 rounded-xl border border-pearly-border text-sm bg-pearly-light focus:outline-none focus:border-pearly-dark" />
+            <select id="sp-payer" class="sm:col-span-3 px-2.5 py-2.5 rounded-xl border border-pearly-border text-sm bg-pearly-light focus:outline-none focus:border-pearly-dark">
+              <option value="You">Paid by You</option>
+              <option value="Alex">Paid by Alex</option>
+              <option value="Sam">Paid by Sam</option>
+              <option value="Maya">Paid by Maya</option>
+            </select>
+            <input id="sp-amount" type="number" step="0.01" min="0.01" required placeholder="24.00"
+                   class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-pearly-border text-sm font-mono bg-pearly-light focus:outline-none focus:border-pearly-dark" />
+            <button type="submit" class="sm:col-span-2 py-2.5 px-3 rounded-xl bg-pearly-dark text-white text-sm font-semibold hover:bg-pearly-mid transition-colors">
+              Add
+            </button>
+          </form>
+
+          <!-- Expenses & Simplified Transfers -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="flex items-center justify-between text-xs font-mono text-slate-500 mb-2">
+                <span>EXPENSES (4-WAY)</span>
+                <span class="font-bold text-pearly-dark">Total: ${formatCents(totalMinor)}</span>
+              </div>
+              <div class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                ${demoExpenses.length === 0
+                  ? `<div class="text-xs font-mono text-slate-400 p-4 rounded-xl border border-dashed border-pearly-border text-center">No expenses yet.</div>`
+                  : demoExpenses.map((exp) => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-pearly-light border border-pearly-border text-xs">
+                      <div class="min-w-0">
+                        <div class="font-semibold text-pearly-dark truncate">${escapeHtml(exp.title)}</div>
+                        <div class="font-mono text-slate-500">By ${escapeHtml(exp.paidBy)}</div>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-mono font-bold text-pearly-dark">${formatCents(exp.amountMinor)}</span>
+                        <button type="button" onclick="removeSplitPreviewExpense(${exp.id})" class="text-slate-400 hover:text-red-600 px-1">×</button>
+                      </div>
+                    </div>
+                  `).join('')}
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-pearly-dark text-white flex flex-col justify-between">
+              <div>
+                <div class="font-mono text-xs text-pearly-yellow font-semibold mb-3">WHO OWES WHOM</div>
+                <div class="space-y-2">
+                  ${transfers.length === 0
+                    ? `<div class="text-xs text-white/70 font-mono">Everyone is settled up!</div>`
+                    : transfers.map((t) => `
+                      <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/10 text-xs">
+                        <span><strong>${escapeHtml(t.from)}</strong> → <strong>${escapeHtml(t.to)}</strong></span>
+                        <span class="font-mono font-bold text-pearly-yellow">${formatCents(t.amount)}</span>
+                      </div>
+                    `).join('')}
+                </div>
+              </div>
+              <button type="button" onclick="copyWhatsAppSummary()"
+                      class="mt-4 w-full py-2.5 px-3 rounded-xl bg-pearly-yellow text-pearly-dark text-xs font-bold hover:bg-pearly-yellowSoft transition-colors">
+                Copy WhatsApp Summary
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('split-preview-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('sp-title').value.trim();
+        const paidBy = document.getElementById('sp-payer').value;
+        const val = parseFloat(document.getElementById('sp-amount').value);
+        if (!title || isNaN(val) || val <= 0) return;
+
+        demoExpenses.unshift({
+          id: nextExpenseId++,
+          title,
+          paidBy,
+          amountMinor: Math.round(val * 100),
+        });
+        renderSplitPreview();
+      });
+    }
+
+    function removeSplitPreviewExpense(id) {
+      demoExpenses = demoExpenses.filter((e) => e.id !== id);
+      renderSplitPreview();
+    }
+
+    function copyWhatsAppSummary() {
+      const transfers = simplifyDebts(demoExpenses);
+      const totalMinor = demoExpenses.reduce((sum, e) => sum + e.amountMinor, 0);
+      let summary = `PEAR:LY Split — Weekend Hangout\nTotal Spent: ${formatCents(totalMinor)}\n\nWho Owes Whom:\n`;
+      if (transfers.length === 0) {
+        summary += '• Everyone is settled up!\n';
+      } else {
+        transfers.forEach((t) => {
+          summary += `• ${t.from} → ${t.to}: ${formatCents(t.amount)}\n`;
+        });
+      }
+      summary += '\nCalculated with PEAR:LY Split (Open Source)';
+      copyTextToClipboard(summary, 'WhatsApp summary copied to clipboard!');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAppModal();
+        closeInteractivePreview();
+      }
+    });
+
+    /* ---------------------------------------------------------
+       6. QUICKSTART COPY & LAUNCH LIST FORM
+    ---------------------------------------------------------- */
+    function copyQuickstart() {
+      const commands = `git clone ${GITHUB_REPO_URL}.git\ncd Pearly-Tracking\nopen index.html`;
+      copyTextToClipboard(commands, 'Quickstart commands copied!');
+    }
+
+    document.getElementById('launch-list-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const emailInput = document.getElementById('launch-email');
+      const feedback = document.getElementById('launch-feedback');
+      const email = emailInput.value.trim();
+
+      if (!email || !email.includes('@')) {
+        showToast('Please enter a valid email address.');
+        return;
+      }
+
+      feedback.textContent = `✓ ${email} added to the PEAR:LY early-access list.`;
+      feedback.classList.remove('hidden');
+      emailInput.value = '';
+      showToast('You are on the PEAR:LY launch list!');
+    });
+
+    /* ---------------------------------------------------------
+       7. UTILITIES: CLIPBOARD, TOAST, HTML ESCAPE
+    ---------------------------------------------------------- */
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Could not copy automatically. Please copy manually.');
+      }
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast-item px-4 py-3 rounded-2xl bg-pearly-dark text-white text-xs sm:text-sm font-medium shadow-lg border border-pearly-mid flex items-center gap-2.5';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-pearly-yellow shrink-0"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /* ---------------------------------------------------------
+       8. INITIALIZE ON LOAD
+    ---------------------------------------------------------- */
+    window.addEventListener('load', () => {
+      renderSuiteGrid();
+      runPearlLoader();
+    });
+  </script>
+</body>
+</html>
